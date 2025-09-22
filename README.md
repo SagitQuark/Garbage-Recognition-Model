@@ -56,3 +56,22 @@ pip install -r requirements.txt
 
 
 requirements.txt should include TensorFlow, NumPy, Matplotlib, and other required packages.
+
+**Usage**
+
+Organize your dataset in the required folder structure.
+
+Train the model:
+
+python train_model.py
+
+
+Test/predict with new images:
+
+python predict.py --image path_to_image.jpg
+
+**Results**
+
+Achieved [accuracy]% on the test set.
+
+Example predictions:
