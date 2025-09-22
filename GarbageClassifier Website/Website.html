@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garbage Classifier</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Garbage Image Classifier</h1>
+    <input type="file" id="fileInput" accept="image/*">
+    <br>
+    <button onclick="classifyImage()">Classify</button>
+
+    <div class="preview" id="preview"></div>
+    <div class="result" id="result"></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    function previewImage(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById("preview").innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function classifyImage() {
+      const fileInput = document.getElementById("fileInput");
+      const resultDiv = document.getElementById("result");
+      const errorDiv = document.getElementById("error");
+
+      resultDiv.textContent = "";
+      errorDiv.textContent = "";
+
+      if (!fileInput.files.length) {
+        errorDiv.textContent = "⚠️ Please select an image first.";
+        return;
+      }
+
+      const file = fileInput.files[0];
+      previewImage(file);
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/predict/", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error("Server error: " + response.statusText);
+        }
+
+        const data = await response.json();
+        resultDiv.textContent = `Prediction: ${data.class} (${data.confidence.toFixed(2)}%)`;
+      } catch (err) {
+        errorDiv.textContent = "❌ Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
